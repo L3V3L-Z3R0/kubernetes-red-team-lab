@@ -32,4 +32,6 @@ make test
 
 ## 검증 범위
 
+[팀의 레드팀 실습 결과](red-team.md)에 나온 Falco 이벤트 수와 Kyverno 적용 전후 응답은 당시 실습 환경에서 기록했습니다. 위 네 작업에는 해당 시나리오 재실행이 포함되지 않습니다.
+
 `Verify` 워크플로는 AWS 리소스를 만들거나 이미지를 게시하지 않습니다. GHCR 게시는 별도 수동 워크플로에서 실행합니다. Argo CD 동기화, 실제 커널에서의 Falco 이벤트 수집, API 서버 감사 로그 기록은 대상 환경에서 확인해야 합니다. 팀이 기존 클러스터에서 겪은 문제는 [Falco 배포 기록](reports/falco-gitops-troubleshooting-report.md)에 있습니다.

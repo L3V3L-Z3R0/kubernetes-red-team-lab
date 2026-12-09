@@ -1,12 +1,36 @@
-# Kubernetes Security Engineering
+# Kubernetes Red Team
 
-[![Verify](https://github.com/L3V3L-Z3R0/kubernetes-security-engineering/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/L3V3L-Z3R0/kubernetes-security-engineering/actions/workflows/verify.yml)
+[![공개 코드 검증](https://github.com/L3V3L-Z3R0/kubernetes-security-engineering/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/L3V3L-Z3R0/kubernetes-security-engineering/actions/workflows/verify.yml)
 
-팀 프로젝트에서 만든 Flask 보고서 서비스와 Kubernetes 운영 코드입니다. kubeadm 클러스터에서 앱 배포, Helm 롤백, API 감사 로그와 Falco 이벤트 수집을 실습했습니다. AWS 환경은 별도의 Terraform 구성으로 관리했습니다.
+Kubernetes에서 애플리케이션의 권한이 업무 범위를 벗어났을 때 어떤 자원까지 영향을 받는지 확인한 팀 프로젝트입니다. kubeadm 환경 한 곳과 독립된 Amazon EKS 환경 두 곳을 구축했습니다.
 
-[앱 실행](#로컬에서-실행하기) / [배포 구성](gitops/) / [테스트](docs/verification.md) / [원본과 변경 내역](docs/engineering-notes.md)
+[시나리오별 결과](docs/red-team.md) / [탐지와 차단 검증](docs/red-team.md#kyverno-적용-전후) / [공개 코드 범위](docs/engineering-notes.md) / [테스트 실행](docs/verification.md)
 
-## 코드 둘러보기
+## 레드팀 시나리오
+
+| 실습 환경 | 팀이 확인한 결과 |
+| --- | --- |
+| [내부 보고서 서비스](docs/red-team.md#1-내부-보고서-서비스) | 지정 Secret 조회를 확인하고 Falco 이벤트와 Kubernetes 감사 기록을 대조했습니다. |
+| [ModelGate 모델 검증 서비스](docs/red-team.md#2-modelgate-모델-검증-서비스) | 전용 노드에서 고정 작업이 root로 실행됐고 지정 EC2 인스턴스의 태그가 변경됐습니다. |
+| [Webhook 연동 서비스](docs/red-team.md#3-webhook-연동-서비스) | 비공개 EC2에 제한 사용자로 접속했고 업무 범위 밖의 지정 S3 객체를 읽을 수 있었습니다. |
+
+세 환경에서 확인한 **11건**을 High 10건과 Medium 1건으로 분류했습니다. [외부 훈련 환경의 평가 항목 20개](docs/red-team.md#별도-훈련-환경)는 별도로 집계했습니다.
+
+### 정책을 적용한 뒤 무엇이 달라졌나
+
+보고서 서비스 환경에서 Kyverno 정책 적용 전후를 비교했습니다. 기존에 허용됐던 변경 요청 두 건은 거부됐고 정상 조회는 계속 가능했습니다.
+
+| 요청 | 적용 전 | 적용 후 |
+| --- | --- | --- |
+| 허용 범위 밖의 Pod 생성 | 허용 | HTTP 400 |
+| 허용 범위 밖의 Deployment 변경 | 허용 | HTTP 400 |
+| 정상 Deployment 조회 | 허용 | HTTP 200 |
+
+[실습 당시의 관측 기록](docs/red-team.md#런타임에서-관측한-이벤트)에 Falco 이벤트 건수와 감사 로그로 확인한 내용을 정리했습니다. 나머지 두 환경은 영향 확인과 개선 권고까지 진행했습니다.
+
+## 공개 코드
+
+아래에는 정상 동작을 비교할 때 사용한 보고서 앱, 클러스터 구성, 관측 도구를 담았습니다. 상단의 빌드 상태는 [공개 코드 테스트](docs/verification.md) 결과입니다.
 
 | 구성 | 구현 내용 |
 | --- | --- |
@@ -18,7 +42,7 @@
 | [Falco](gitops/platform/falco/) | `modern_ebpf` 드라이버, 사용자 정의 규칙 8개, 노드별 로그 조회 |
 | [Amazon EKS](infrastructure/terraform/eks/) | VPC, 관리형 노드 그룹, IAM 역할, VPC CNI Pod Identity, CloudWatch 로그 보존 |
 
-## 로컬에서 실행하기
+## 보고서 앱 실행하기
 
 ```sh
 docker build -t internal-report-service:local apps/internal-report-service
@@ -40,6 +64,6 @@ docker run --rm -p 127.0.0.1:5000:5000 internal-report-service:local
 **Falco 드라이버 초기화 오류**
 노드의 커널과 호환되는 드라이버가 없어 로딩이 중단됐습니다. 드라이버를 바꾼 뒤에도 초기화가 실패해 호스트와 컨테이너에서 보이는 BTF 경로를 비교했습니다. 차트 버전과 확인 결과는 [배포 문제 해결 기록](docs/reports/falco-gitops-troubleshooting-report.md)에 남겼습니다.
 
-## 프로젝트 범위
+## 기여와 공개 범위
 
-저장소 관리자는 보고서 서비스 초기 구현과 저장소 구조 정리를 맡았습니다. 인프라, 배포 설정, 실습 기록은 팀 작업을 함께 담았습니다. 공개 과정에서 환경 식별자를 교체하고 한글 PDF 지원과 자동 검증을 추가했습니다. [변경 내역](docs/engineering-notes.md)에서 작업별 차이를 확인할 수 있습니다.
+저장소 관리자는 보고서 서비스 초기 구현과 저장소 구조 정리를 맡았습니다. 시나리오 결과와 인프라, 배포 설정은 팀이 함께 진행한 작업입니다. 공개 과정에서 환경 식별자를 교체하고 한글 PDF 지원과 자동 검증을 추가했습니다. [변경 내역](docs/engineering-notes.md)에서 작업별 차이를 확인할 수 있습니다.
