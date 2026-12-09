@@ -8,7 +8,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/L3V3L-Z3R0/kubernetes-security-engineering.git
+    repoURL: https://github.com/L3V3L-Z3R0/kubernetes-red-team-lab.git
     targetRevision: main
     path: gitops/platform/falco
     helm:

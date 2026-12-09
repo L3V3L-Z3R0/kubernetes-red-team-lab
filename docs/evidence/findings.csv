@@ -1,0 +1,5 @@
+scope,environment,unit,high,medium,info,total
+internal,내부 보고서 서비스,발견사항,2,0,0,2
+internal,ModelGate 모델 검증 서비스,발견사항,4,0,0,4
+internal,Webhook 연동 서비스,발견사항,4,1,0,5
+external,별도 훈련 환경,평가 항목,16,3,1,20

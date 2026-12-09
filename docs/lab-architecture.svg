@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="484" viewBox="0 0 1080 484" role="img" aria-labelledby="title desc" lang="ko">
+  <title id="title">세 개의 독립된 Kubernetes 실습 환경</title>
+  <desc id="desc">보고서 서비스는 EC2 세 대의 kubeadm 환경에서 운영했다. ModelGate와 Webhook은 각각 별도 EKS 클러스터를 사용했다. 선은 환경별 구성 요소를 묶는다.</desc>
+  <defs>
+    <style>
+      text {font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", "Malgun Gothic", sans-serif; fill:#f5f8ff}
+      .key {font: bold 16px ui-monospace, Menlo, Consolas, monospace; letter-spacing:1.6px}
+      .name {font-weight:700; font-size:26px}
+      .platform {font-size:21px; font-weight:600}
+      .item {font-size:20px}
+      .sub {font-size:17px; fill:#b7c7db}
+      .line {fill:none; stroke:#627992; stroke-width:2}
+      .icon {fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+    </style>
+    <g id="cluster" class="icon">
+      <path d="M16 3 29 10.5v15L16 33 3 25.5v-15Z"/>
+      <path d="M16 14v6m0 0-6 4m6-4 6 4"/>
+      <circle cx="16" cy="11" r="3"/><circle cx="8" cy="25" r="2.5"/><circle cx="24" cy="25" r="2.5"/>
+    </g>
+    <g id="tree" class="line">
+      <path d="M28 178v165M28 211h24m-24 66h24m-24 66h24"/>
+      <g fill="#122338" stroke="currentColor">
+        <circle cx="52" cy="211" r="4"/><circle cx="52" cy="277" r="4"/><circle cx="52" cy="343" r="4"/>
+      </g>
+    </g>
+    <g id="frame">
+      <rect width="328" height="386" rx="14" fill="#122338" stroke="#31465d"/>
+      <rect x="16" y="101" width="296" height="77" rx="9" fill="#192f48"/>
+      <use href="#cluster" x="32" y="121"/>
+      <use href="#tree"/>
+    </g>
+  </defs>
+  <rect width="1080" height="484" rx="18" fill="#0b1727"/>
+  <text x="30" y="37" class="key" style="fill:#a8bbd1">LAB ARCHITECTURE</text>
+  <text x="1050" y="37" class="sub" text-anchor="end">독립 클러스터 3개</text>
+  <g transform="translate(30 62)" color="#54d6bc">
+    <use href="#frame"/>
+    <text x="23" y="37" class="key" style="fill:#54d6bc">01 / REPORTS</text>
+    <text x="23" y="76" class="name">내부 보고서 서비스</text>
+    <text x="82" y="134" class="platform">kubeadm</text>
+    <text x="82" y="159" class="sub">Amazon EC2 3대</text>
+    <text x="68" y="212" class="item">Flask</text><text x="68" y="236" class="sub">보고서 조회와 변환</text>
+    <text x="68" y="278" class="item">Falco / Kubernetes Audit</text><text x="68" y="302" class="sub">런타임 이벤트와 API 기록</text>
+    <text x="68" y="344" class="item">Kyverno</text><text x="68" y="368" class="sub">워크로드 승인 정책</text>
+  </g>
+  <g transform="translate(376 62)" color="#85b7ff">
+    <use href="#frame"/>
+    <text x="23" y="37" class="key" style="fill:#85b7ff">02 / MODELGATE</text>
+    <text x="23" y="76" class="name">모델 검증 서비스</text>
+    <text x="82" y="134" class="platform">Amazon EKS</text>
+    <text x="82" y="159" class="sub">모델 검증 환경</text>
+    <text x="68" y="212" class="item">ModelGate</text><text x="68" y="236" class="sub">모델 검증 작업</text>
+    <text x="68" y="278" class="item">Gitea / Argo CD</text><text x="68" y="302" class="sub">소스 관리와 GitOps 배포</text>
+    <text x="68" y="344" class="item">전용 노드 / EC2</text><text x="68" y="368" class="sub">작업 실행과 자원 상태 확인</text>
+  </g>
+  <g transform="translate(722 62)" color="#c2a3ff">
+    <use href="#frame"/>
+    <text x="23" y="37" class="key" style="fill:#c2a3ff">03 / WEBHOOK</text>
+    <text x="23" y="76" class="name">Webhook 연동 서비스</text>
+    <text x="82" y="134" class="platform">Amazon EKS</text>
+    <text x="82" y="159" class="sub">연동 서비스 전용 환경</text>
+    <text x="68" y="212" class="item">Webhook 포털 / 내부 API</text><text x="68" y="236" class="sub">외부 연동과 진단 업무</text>
+    <text x="68" y="278" class="item">Amazon EC2</text><text x="68" y="302" class="sub">비공개 인스턴스</text>
+    <text x="68" y="344" class="item">Amazon S3</text><text x="68" y="368" class="sub">실습용 객체 저장소</text>
+  </g>
+</svg>

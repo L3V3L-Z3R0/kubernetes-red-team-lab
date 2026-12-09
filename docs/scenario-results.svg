@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="318" viewBox="0 0 1080 318" role="img" aria-labelledby="title desc" lang="ko">
+  <title id="title">자체 실습 환경의 발견사항 11건</title>
+  <desc id="desc">내부 보고서 서비스 High 2건, ModelGate High 4건, Webhook High 4건과 Medium 1건. 한 칸은 발견사항 한 건이다. 외부 훈련은 제외했다.</desc>
+  <defs>
+    <style>
+      text {font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", "Malgun Gothic", sans-serif;fill:#15283e}
+      .heading {font-size:25px;font-weight:700}
+      .label {font-size:21px;font-weight:600}
+      .number {font-size:23px;font-weight:700;text-anchor:end}
+      .note {font-size:17px;fill:#536579}
+      .unit {font:bold 17px ui-monospace, Menlo, Consolas, monospace;text-anchor:middle}
+    </style>
+    <g id="high">
+      <rect width="110" height="38" rx="6" fill="#ac344a"/>
+      <text x="55" y="25" class="unit" style="fill:white">H</text>
+    </g>
+    <g id="medium">
+      <rect width="110" height="38" rx="6" fill="#f6bc55"/>
+      <text x="55" y="25" class="unit">M</text>
+    </g>
+  </defs>
+  <rect x="1" y="1" width="1078" height="316" rx="16" fill="#f6f8fb" stroke="#cad4e0"/>
+  <text x="32" y="45" class="heading">환경별 발견사항</text>
+  <text x="268" y="44" class="note">한 칸에 1건</text>
+  <rect x="691" y="28" width="17" height="17" rx="3" fill="#ac344a"/>
+  <text x="718" y="43" class="note">High 10건</text>
+  <rect x="823" y="28" width="17" height="17" rx="3" fill="#f6bc55"/>
+  <text x="850" y="43" class="note">Medium 1건</text>
+  <text x="1045" y="45" class="number">총 11건</text>
+  <path d="M32 68h1014M32 252h1014" stroke="#cbd6e1"/>
+  <g transform="translate(0 85)">
+    <text x="32" y="27" class="label">01   내부 보고서</text>
+    <use href="#high" x="268"/><use href="#high" x="386"/>
+    <text x="1045" y="27" class="number">2건</text>
+  </g>
+  <g transform="translate(0 141)">
+    <text x="32" y="27" class="label">02   ModelGate</text>
+    <use href="#high" x="268"/><use href="#high" x="386"/><use href="#high" x="504"/><use href="#high" x="622"/>
+    <text x="1045" y="27" class="number">4건</text>
+  </g>
+  <g transform="translate(0 197)">
+    <text x="32" y="27" class="label">03   Webhook</text>
+    <use href="#high" x="268"/><use href="#high" x="386"/><use href="#high" x="504"/><use href="#high" x="622"/><use href="#medium" x="740"/>
+    <text x="1045" y="27" class="number">5건</text>
+  </g>
+  <text x="32" y="289" class="note">팀이 실습 환경별로 분류한 건수입니다. 외부 훈련의 평가 항목 20개는 별도로 집계했습니다.</text>
+</svg>

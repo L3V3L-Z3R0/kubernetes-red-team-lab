@@ -54,6 +54,7 @@ def test_argocd_targets_the_manifest_directory_and_namespace_with_manual_sync():
     assert app["kind"] == "Application"
     assert app["metadata"]["name"] == NAME
     spec = app["spec"]
+    assert spec["source"]["repoURL"] == "https://github.com/L3V3L-Z3R0/kubernetes-red-team-lab.git"
     assert spec["source"]["targetRevision"] == "main"
     assert spec["source"]["path"] == MANIFESTS.relative_to(ROOT).as_posix()
     namespace = read(MANIFESTS / "namespace.yaml")["metadata"]["name"]

@@ -25,4 +25,4 @@
 
 ## 버전
 
-[v0.1.0](https://github.com/L3V3L-Z3R0/kubernetes-security-engineering/releases/tag/v0.1.0)은 공개 저장소를 처음 만들 때 별도로 작성한 예제입니다. 팀 프로젝트 코드는 v0.2.0부터 수록했습니다. 공격 실습용 구현과 재현 절차는 공개 범위에서 제외했습니다.
+[v0.1.0](https://github.com/L3V3L-Z3R0/kubernetes-red-team-lab/releases/tag/v0.1.0)은 공개 저장소를 처음 만들 때 별도로 작성한 예제입니다. 팀 프로젝트 코드는 v0.2.0부터 수록했습니다. 공격 실습용 구현과 재현 절차는 공개 범위에서 제외했습니다.

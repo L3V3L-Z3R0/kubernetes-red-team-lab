@@ -67,7 +67,7 @@ def test_falco_application_uses_local_chart_and_manual_sync():
     assert not app["syncPolicy"].get("automated")
     assert app["destination"]["namespace"] == "falco"
     source = app["source"]
-    assert source["repoURL"] == "https://github.com/L3V3L-Z3R0/kubernetes-security-engineering.git"
+    assert source["repoURL"] == "https://github.com/L3V3L-Z3R0/kubernetes-red-team-lab.git"
     assert source["targetRevision"] == "main"
     assert ROOT / source["path"] == CHART
     assert [(CHART / f).resolve() for f in source["helm"]["valueFiles"]] == [

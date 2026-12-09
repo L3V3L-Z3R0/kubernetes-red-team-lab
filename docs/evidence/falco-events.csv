@@ -1,0 +1,4 @@
+event,baseline_count,exercise_count
+서비스 계정 토큰 파일 접근,0,2
+Kubernetes API 통신,0,3
+Python 프로세스 실행,0,2

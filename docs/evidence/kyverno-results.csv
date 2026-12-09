@@ -1,0 +1,4 @@
+request,before_decision,after_decision,after_http_status
+정책 범위를 벗어난 Pod 생성,허용,거부,400
+정책 범위를 벗어난 Deployment 변경,허용,거부,400
+정상 Deployment 조회,허용,허용,200
