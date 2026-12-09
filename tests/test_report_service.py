@@ -184,3 +184,34 @@ def test_missing_glyph_does_not_produce_a_partial_pdf(report_service, tmp_path, 
     assert response.status_code == 422
     assert "표시할 수 없는 문자" in response.get_data(as_text=True)
     assert not list((tmp_path / "generated/pdf").iterdir())
+
+
+def test_utf8_bom_and_mixed_line_endings_survive_display_pdf_and_zip(report_service, tmp_path):
+    filename = "network_report.txt"
+    client = custom_report_client(report_service, tmp_path, "", REPORT_PDF_FONT=None)
+    source = b"\xef\xbb\xbfFirst line\rSecond line\r\nThird line\nLast line"
+    (tmp_path / filename).write_bytes(source)
+    expected = "First line\nSecond line\nThird line\nLast line"
+
+    html = client.get(f"/reports/{filename}").get_data(as_text=True)
+    assert expected in html
+    assert "\ufeff" not in html
+    pdf = PdfReader(BytesIO(download(client, filename, "convert-pdf", "pdf")))
+    assert expected in pdf.pages[0].extract_text()
+    with ZipFile(BytesIO(download(client, filename, "compress", "zip"))) as archive:
+        assert archive.read(filename) == source
+
+
+def test_multipage_pdf_preserves_literal_page_markers(report_service, tmp_path):
+    # fpdf2 otherwise replaces a literal {nb} in report text with the page count.
+    lines = [f"Entry {number:03d} contains {{nb}}" for number in range(100)]
+    client = custom_report_client(report_service, tmp_path, "\n".join(lines))
+    pdf = PdfReader(BytesIO(download(client, "network_report.txt", "convert-pdf", "pdf")))
+    assert len(pdf.pages) > 1
+    actual = [
+        line
+        for page in pdf.pages
+        for line in page.extract_text().splitlines()
+        if line.startswith("Entry ")
+    ]
+    assert actual == lines

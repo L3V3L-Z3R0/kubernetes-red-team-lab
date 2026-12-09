@@ -68,7 +68,8 @@ def read_report(app, filename):
 
 def decode_report(content):
     try:
-        return content.decode("utf-8")
+        # Normalize display text only. ZIP downloads retain the original bytes.
+        return content.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
     except UnicodeDecodeError:
         abort(422, description="보고서는 UTF-8 텍스트 형식이어야 합니다.")
 
@@ -123,6 +124,8 @@ def make_pdf(filename, content, font_path=None):
     if any(ord(char) < 32 and char not in "\n\r" for char in text):
         abort(422, description="PDF로 변환할 수 없는 제어 문자가 포함되어 있습니다.")
     pdf = FPDF(format="A4")
+    # A report may contain the literal text "{nb}", fpdf2's page-count alias.
+    pdf.alias_nb_pages(None)
     pdf.core_fonts_encoding = "cp1252"
     body_font = report_body_font(pdf, text, font_path)
     pdf.set_margins(18, 18, 18)
