@@ -1,0 +1,19 @@
+replicaCount: 2
+
+image:
+  repository: report-api
+  tag: "0.1.0"
+  # A digest takes precedence over the tag when set.
+  digest: ""
+  pullPolicy: IfNotPresent
+
+service:
+  port: 80
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi

@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: catalog
+  namespace: argocd
+spec:
+  description: Report catalog in the local demo cluster
+  sourceRepos:
+    - https://github.com/L3V3L-Z3R0/kubernetes-security-engineering.git
+  destinations:
+    - namespace: catalog
+      server: https://kubernetes.default.svc
+  namespaceResourceWhitelist:
+    - group: apps
+      kind: Deployment
+    - group: ""
+      kind: Service
+    - group: ""
+      kind: ServiceAccount
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: report-api
+  namespace: argocd
+spec:
+  project: catalog
+  source:
+    repoURL: https://github.com/L3V3L-Z3R0/kubernetes-security-engineering.git
+    targetRevision: main
+    path: charts/report-api
+    helm:
+      releaseName: report-api
+  destination:
+    namespace: catalog
+    server: https://kubernetes.default.svc

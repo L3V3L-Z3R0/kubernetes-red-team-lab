@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: explicit-off
+  namespace: reports
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: explicit-off
+  template:
+    metadata:
+      labels:
+        app: explicit-off
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: api
+          image: report-api:0.1.0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: explicit-on
+  namespace: reports
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: explicit-on
+  template:
+    metadata:
+      labels:
+        app: explicit-on
+    spec:
+      automountServiceAccountToken: true
+      containers:
+        - name: api
+          image: report-api:0.1.0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omitted
+  namespace: reports
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: omitted
+  template:
+    metadata:
+      labels:
+        app: omitted
+    spec:
+      containers:
+        - name: api
+          image: report-api:0.1.0
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: outside-scope
+  namespace: general
+spec:
+  replicas: 0
+  selector:
+    matchLabels:
+      app: outside-scope
+  template:
+    metadata:
+      labels:
+        app: outside-scope
+    spec:
+      containers:
+        - name: api
+          image: report-api:0.1.0

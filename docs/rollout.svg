@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="300" viewBox="0 0 1080 300" role="img" aria-labelledby="title desc">
+  <title id="title">Helm rollout verification</title>
+  <desc id="desc">Install two replicas, scale to three, then roll back to two. Each revision checks readiness and the API response in a temporary kind cluster.</desc>
+  <defs>
+    <g id="pod">
+      <path d="M0 -24 21 -12 21 12 0 24 -21 12 -21 -12Z" fill="#193c46" stroke="#5ee2be" stroke-width="1.8"/>
+      <path d="m-9 0 6 6 12 -13" fill="none" stroke="#88f4ce" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <g id="arrow" fill="none" stroke="#8ba5bf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 0h70m-8 -7 8 7 -8 7"/>
+    </g>
+    <style>
+      text {font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; fill: #f3f7ff}
+      .small {font: 600 15px ui-monospace, Menlo, Consolas, monospace; letter-spacing: 1.6px; fill:#9db8d4}
+      .stage {font-size:25px; font-weight:600}
+      .note {font-size:18px; fill:#c3d4e7}
+      .count {font: 17px ui-monospace, Menlo, Consolas, monospace; fill:#83e9c8}
+    </style>
+  </defs>
+  <rect width="1080" height="300" rx="16" fill="#101e30"/>
+  <path d="M38 58H1042M38 242H1042" stroke="#30455c"/>
+  <text x="40" y="37" class="small">HELM RELEASE HISTORY</text>
+  <text x="1040" y="37" text-anchor="end" class="small">KIND / REPORT-API</text>
+  <g text-anchor="middle">
+    <text x="190" y="101" class="stage">Install</text>
+    <text x="540" y="101" class="stage">Scale up</text>
+    <text x="890" y="101" class="stage">Roll back</text>
+    <use href="#pod" x="161" y="151"/><use href="#pod" x="219" y="151"/>
+    <use href="#pod" x="482" y="151"/><use href="#pod" x="540" y="151"/><use href="#pod" x="598" y="151"/>
+    <use href="#pod" x="861" y="151"/><use href="#pod" x="919" y="151"/>
+    <text x="190" y="213" class="count">rev 1 / 2 ready</text>
+    <text x="540" y="213" class="count">rev 2 / 3 ready</text>
+    <text x="890" y="213" class="count">rev 3 / 2 ready</text>
+    <text x="540" y="277" class="note">Each revision checks the Deployment, Helm history and GET /reports.</text>
+  </g>
+  <use href="#arrow" x="330" y="151"/><use href="#arrow" x="680" y="151"/>
+</svg>

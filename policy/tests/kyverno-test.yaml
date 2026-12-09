@@ -1,0 +1,30 @@
+apiVersion: cli.kyverno.io/v1alpha1
+kind: Test
+metadata:
+  name: deployment-automount
+policies:
+  - ../require-explicit-automount.yaml
+resources:
+  - deployments.yaml
+variables: namespaces.yaml
+results:
+  - policy: require-explicit-automount
+    rule: validation
+    kind: Deployment
+    resources: [explicit-off]
+    result: pass
+  - policy: require-explicit-automount
+    rule: validation
+    kind: Deployment
+    resources: [explicit-on]
+    result: fail
+  - policy: require-explicit-automount
+    rule: validation
+    kind: Deployment
+    resources: [omitted]
+    result: fail
+  - policy: require-explicit-automount
+    rule: validation
+    kind: Deployment
+    resources: [outside-scope]
+    result: skip
