@@ -1,5 +1,5 @@
 # kubeadm 클러스터 설정
 
-[kubeadm/audit/](kubeadm/audit/)에 API 서버가 읽는 감사 정책과 설정 방법이 있습니다.
+kubeadm 환경에서는 컨트롤 플레인 노드에 감사 정책 파일을 둡니다. [감사 정책과 API 서버 설정](kubeadm/audit/)에서 기록 범위와 파일 위치를 확인할 수 있습니다.
 
 관리자용 kubeconfig, 클러스터 가입 토큰, 인증서 개인키는 커밋하지 않습니다. 자세한 내용은 [보안 규칙](../SECURITY.md)을 참고하세요.

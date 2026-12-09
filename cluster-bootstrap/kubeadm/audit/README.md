@@ -1,18 +1,21 @@
 # Kubernetes 감사 정책
 
-`k8s_audit_policy_report_redteam.yaml`은 내부 보고서 서비스에서 사용한 API 서버 감사 정책입니다. 공개본에서는 서비스 계정을 `reports/report-api`와 `operations/ops-reader`로 바꿨습니다. 두 이름은 예시입니다.
+[감사 정책](k8s_audit_policy_report_redteam.yaml)은 내부 보고서 서비스 실습에서 사용한 설정을 바탕으로 작성했습니다. 공개본의 `reports/report-api`와 `operations/ops-reader`는 예시 네임스페이스와 서비스 계정입니다. [보고서 앱 매니페스트](../../../gitops/apps/internal-report-service/)를 적용해도 이 두 계정은 생성되지 않습니다.
 
 원래 실습에서는 일부 변경 요청을 `Request` 수준으로 기록했습니다. 요청 본문에 앱 설정값이 담길 수 있어 공개본은 `Metadata` 수준으로 제한합니다. 메타데이터에도 사용자 이름과 요청 경로가 남으므로 로그 원본은 따로 관리합니다.
 
-이 파일은 실습 범위 밖의 이벤트를 기록하지 않습니다. 기존 감사 정책이 있는 클러스터에서는 필요한 규칙과 순서를 먼저 검토하세요.
+규칙은 위에서부터 처음 일치하는 항목을 적용합니다. 마지막 규칙이 `None`이므로 앞선 규칙에 해당하지 않는 요청은 기록에서 빠집니다. 기존 정책이 있다면 필요한 기록이 유지되는지 규칙 순서를 함께 확인하세요.
 
-`kube-apiserver`는 시작할 때 `--audit-policy-file`로 지정한 파일을 읽습니다. 이 클러스터에서는 컨트롤 플레인 노드에 파일을 두고 정적 파드에 마운트했습니다. 이 때문에 정책을 클러스터 초기 설정과 함께 관리합니다.
+`kube-apiserver`는 시작할 때 `--audit-policy-file`로 지정한 파일을 읽습니다. 실습에서는 컨트롤 플레인 노드에 파일을 두고 API 서버의 정적 파드에 마운트했습니다.
 
 ## kubeadm 설정
 
-아래는 실습에 사용한 설정 일부입니다. 기존 API 서버 매니페스트에서 다른 옵션과 볼륨은 유지합니다. 변경하면 API 서버가 재시작되므로 복구할 수 있는 사본을 먼저 준비하세요.
+아래 YAML은 감사 로그와 관련된 부분만 발췌했습니다. 기존 API 서버 매니페스트의 다른 옵션과 볼륨은 그대로 둡니다. 변경하면 API 서버가 재시작되므로 원본은 정적 파드 디렉터리 밖에 백업해 두세요.
 
 ### 1. 컨트롤 플레인 노드에 정책 파일 복사
+
+컨트롤 플레인 노드에서 정책 파일이 있는 디렉터리로 이동한 뒤 실행합니다.
+
 ```bash
 sudo mkdir -p /etc/kubernetes/audit
 sudo cp k8s_audit_policy_report_redteam.yaml /etc/kubernetes/audit/audit-policy.yaml
@@ -55,6 +58,8 @@ spec:
 파일을 저장하면 API 서버 파드가 다시 시작됩니다. 감사 로그는 `/var/log/kubernetes/audit/audit.log`에 기록됩니다.
 
 ## 감사 로그 확인
+
+컨트롤 플레인 노드에서 `jq`로 새 로그를 한 건씩 읽을 수 있습니다.
 
 ```bash
 sudo tail -f /var/log/kubernetes/audit/audit.log | jq .
