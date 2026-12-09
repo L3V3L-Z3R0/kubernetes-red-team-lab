@@ -8,24 +8,24 @@ done
 work=$(mktemp -d)
 export KUBECONFIG="$work/config"
 cluster="catalog-$(basename "$work" | tr '[:upper:]' '[:lower:]' | tr -cd 'a-z0-9')"
-created=false
+creation_started=false
 forward_pid=""
 cleanup() {
   if [[ -n "$forward_pid" ]]; then kill "$forward_pid" 2>/dev/null || true; fi
-  if "$created"; then
-    if [[ ${1:-0} != 0 ]]; then
+  if "$creation_started"; then
+    if [[ ${1:-0} != 0 && -s "$KUBECONFIG" ]]; then
       kubectl -n catalog get pods,deployments,services || true
     fi
-    kind delete cluster --name "$cluster" || true
+    kind delete cluster --name "$cluster" || echo "Could not remove $cluster" >&2
   fi
   rm -rf "$work"
 }
 trap 'cleanup $?' EXIT
 image=report-api:0.1.0
 docker build -t "$image" service
+creation_started=true
 kind create cluster --name "$cluster" --kubeconfig "$KUBECONFIG" --wait 120s \
   --image kindest/node:v1.35.8@sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0
-created=true
 kind load docker-image "$image" --name "$cluster"
 kubectl create namespace catalog
 check() {
@@ -35,7 +35,8 @@ check() {
   helm history report-api -n catalog -o json | python3 -c '
 import json, sys
 last = json.load(sys.stdin)[-1]
-assert int(last["revision"]) == int(sys.argv[1]) and last["status"] == "deployed", last
+if int(last["revision"]) != int(sys.argv[1]) or last["status"] != "deployed":
+    raise SystemExit(f"Unexpected release state: {last}")
 ' "$revision"
   # Bind only to loopback and let the OS choose an unused port.
   kubectl -n catalog port-forward --address 127.0.0.1 service/report-api :80 >"$work/forward" 2>&1 &
@@ -52,12 +53,20 @@ assert int(last["revision"]) == int(sys.argv[1]) and last["status"] == "deployed
   kill "$forward_pid"
   wait "$forward_pid" || true
   forward_pid=""
-  python3 - "$work/reports.json" <<'PY'
+  python3 - "$work/reports.json" "$work/baseline.json" "$revision" <<'PY'
 import json, sys
-with open(sys.argv[1]) as fp:
-    data = json.load(fp)
-assert data["total"] == len(data["items"]) == 3
-assert "helm-rollout" in {item["id"] for item in data["items"]}
+from pathlib import Path
+
+response, baseline = map(Path, sys.argv[1:3])
+data = json.loads(response.read_text())
+if data["total"] != 3 or len(data["items"]) != 3:
+    raise SystemExit("Expected three example reports")
+if {item["id"] for item in data["items"]} != {"helm-rollout", "probe-check", "rollback-check"}:
+    raise SystemExit("Unexpected report IDs")
+if sys.argv[3] == "1":
+    baseline.write_text(json.dumps(data))
+elif data != json.loads(baseline.read_text()):
+    raise SystemExit("Catalog response changed after the initial installation")
 PY
   if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
     printf '| %s | %s | %s | OK |\n' "$3" "$revision" "$replicas" >> "$GITHUB_STEP_SUMMARY"
