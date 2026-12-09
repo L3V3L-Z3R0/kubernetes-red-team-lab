@@ -31,7 +31,7 @@
     <text x="190" y="213" class="count">rev 1 / 2 ready</text>
     <text x="540" y="213" class="count">rev 2 / 3 ready</text>
     <text x="890" y="213" class="count">rev 3 / 2 ready</text>
-    <text x="540" y="277" class="note">Each revision checks the Deployment, Helm history and GET /hostname.</text>
+    <text x="540" y="277" class="note">Each revision checks ready endpoints. The rollback must restore the first manifest.</text>
   </g>
   <use href="#arrow" x="330" y="151"/><use href="#arrow" x="680" y="151"/>
 </svg>

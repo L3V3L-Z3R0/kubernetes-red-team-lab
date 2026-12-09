@@ -2,7 +2,7 @@
 # Use a disposable kind cluster and an isolated kubeconfig, including on developer machines.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-for tool in docker kind kubectl helm python3 curl; do
+for tool in docker kind kubectl helm python3 curl diff; do
   command -v "$tool" >/dev/null || { echo "Missing $tool" >&2; exit 1; }
 done
 work=$(mktemp -d)
@@ -55,6 +55,32 @@ grep -qx OK "$work/body"
 request report-service-lab internal-report-service 80 ""
 grep -q 'security_report.txt' "$work/body"
 
+# EndpointSlice updates can lag behind Deployment readiness during scaling.
+wait_for_backends() {
+  local expected=$1 serving=$2 backends
+  for _ in {1..30}; do
+    backends=$(kubectl -n helm-study get endpointslices \
+      -l kubernetes.io/service-name=hello-kubeadm -o json | python3 -c '
+import json, sys
+names = {
+    endpoint["targetRef"]["name"]
+    for item in json.load(sys.stdin)["items"]
+    for endpoint in item["endpoints"]
+    if endpoint.get("conditions", {}).get("ready") is True
+    and endpoint.get("targetRef", {}).get("kind") == "Pod"
+}
+print("\n".join(sorted(names)))
+')
+    if [[ $(grep -c . <<<"$backends") == "$expected" ]] && grep -Fxq "$serving" <<<"$backends"; then
+      printf 'Ready service backends:\n%s\n' "$backends"
+      return 0
+    fi
+    sleep 1
+  done
+  printf 'Expected %s ready backends including %s. Found:\n%s\n' "$expected" "$serving" "$backends" >&2
+  return 1
+}
+
 check() {
   local revision=$1 replicas=$2
   kubectl -n helm-study rollout status deployment/hello-kubeadm --timeout=120s
@@ -66,16 +92,19 @@ if int(last["revision"]) != int(sys.argv[1]) or last["status"] != "deployed":
     raise SystemExit(f"Unexpected release state: {last}")
 ' "$revision"
   request helm-study hello-kubeadm 8080 hostname
+  local pod
   pod=$(tr -d '\r\n' <"$work/body")
   [[ "$pod" == hello-kubeadm-* ]]
   kubectl -n helm-study wait --for=condition=Ready "pod/$pod" --timeout=30s
+  wait_for_backends "$replicas" "$pod"
+  helm get manifest hello-kubeadm -n helm-study --revision "$revision" >"$work/revision-$revision.yaml"
   echo "$3 revision=$revision ready=$replicas pod=$pod"
   if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
     printf '| %s | %s | %s | %s |\n' "$3" "$revision" "$replicas" "$pod" >> "$GITHUB_STEP_SUMMARY"
   fi
 }
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
-  printf '### hello-kubeadm\n\n| Operation | Revision | Ready replicas | Serving pod |\n| --- | --- | --- | --- |\n' >> "$GITHUB_STEP_SUMMARY"
+  printf '### hello-kubeadm\n\n| Operation | Revision | Ready pods and endpoints | Responding pod |\n| --- | --- | --- | --- |\n' >> "$GITHUB_STEP_SUMMARY"
 fi
 chart=gitops/apps/hello-kubeadm
 helm install hello-kubeadm "$chart" -n helm-study --create-namespace --wait --timeout 3m
@@ -84,3 +113,10 @@ helm upgrade hello-kubeadm "$chart" -n helm-study --set replicaCount=3 --wait --
 check 2 3 Upgrade
 helm rollback hello-kubeadm 1 -n helm-study --wait --timeout 3m
 check 3 2 Rollback
+
+# Compare the rendered Helm resources without runtime fields added by Kubernetes.
+diff -u "$work/revision-1.yaml" "$work/revision-3.yaml"
+echo "Rollback restored the original Helm manifest."
+if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+  printf '\nRevision 3 matches the manifest from revision 1.\n' >> "$GITHUB_STEP_SUMMARY"
+fi
