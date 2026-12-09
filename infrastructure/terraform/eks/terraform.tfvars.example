@@ -1,0 +1,5 @@
+aws_profile         = "example"
+cluster_name        = "example-eks"
+kubernetes_version  = "1.36"
+infra_instance_type = "t3.large"
+app_instance_type   = "t3.large"

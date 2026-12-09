@@ -1,13 +1,21 @@
-# Argo CD로 차트 관리하기
+# Kubernetes 배포
 
-[report-api.yaml](report-api.yaml)은 같은 차트를 Argo CD에서 사용할 때의 예시입니다. `catalog` 프로젝트는 이 저장소 하나와 클러스터 내부의 `catalog` 네임스페이스를 지정합니다. 차트가 만드는 Deployment, Service, ServiceAccount 세 종류만 허용합니다.
+| 대상 | 배포 단위 | 네임스페이스 |
+| --- | --- | --- |
+| [보고서 서비스](apps/internal-report-service/) | Kubernetes 매니페스트 | `report-service-lab` |
+| [hello-kubeadm](apps/hello-kubeadm/) | Helm 차트 | `helm-study` |
+| [Falco](platform/falco/) | 공식 차트를 의존성으로 갖는 Helm 차트 | `falco` |
 
-동기화는 수동입니다. Argo CD는 `main`의 변경을 감지하고, 관리자가 차이를 검토한 뒤 적용할 수 있습니다. 같은 리소스를 Helm CLI와 Argo CD 양쪽에서 동시에 관리하지 마세요.
+[Argo CD Application](bootstrap/)은 보고서 서비스와 Falco를 각각 관리합니다. `hello-kubeadm`은 Helm으로 직접 설치하고 리비전을 확인하는 예제입니다.
 
-## 전제 조건
+## 보고서 서비스
 
-- Argo CD가 `argocd` 네임스페이스에 설치돼 있고 대상 `catalog` 네임스페이스가 있어야 합니다.
-- 차트 기본값은 로컬 이미지 `report-api:0.1.0`입니다. 각 노드에서 이 이미지를 읽을 수 있어야 합니다. 원격 환경에서는 직접 빌드한 이미지를 배포하고 차트의 저장소와 이미지 버전을 맞추세요.
-- 포크에서 작업한다면 프로젝트가 허용하는 저장소와 Application이 읽는 주소를 함께 바꿔야 합니다.
+[Deployment](apps/internal-report-service/deployment.yaml)는 `node-role.kubernetes.io/app` 라벨의 값이 빈 문자열인 노드에서 실행됩니다. 컨테이너는 5000번 포트를 열고 [Service](apps/internal-report-service/service.yaml)는 클러스터 내부의 80번 포트로 연결합니다. 준비 상태와 생존 여부는 `GET /health`로 확인합니다.
 
-CI에서는 대상 네임스페이스, 소스 경로, 허용한 리소스와 차트 출력이 일치하는지 확인합니다. 실제 Argo CD 동기화는 별도 환경이 필요합니다.
+기본 이미지는 `internal-report-service:local`입니다. 저장소 루트에서 `make rollout`을 실행하면 임시 kind 노드에 라벨을 붙이고 이미지를 적재한 뒤 배포합니다. 다른 클러스터에서는 대상 노드에 이미지를 먼저 적재하거나 노드가 접근할 수 있는 레지스트리 주소로 바꿔야 합니다.
+
+[이미지 게시 워크플로](../.github/workflows/internal-report-service-image.yaml)를 수동 실행하면 해당 저장소의 GHCR 패키지에 `sha-<커밋>` 태그로 올립니다. 매니페스트의 이미지 값은 자동으로 바뀌지 않습니다.
+
+## 환경별 설정
+
+[팀 설정 디렉터리](environments/team-lab/)에는 Helm 실습의 NodePort 설정과 Falco 설정이 있습니다. 공개본에서 외부 알림은 꺼져 있습니다. 감사 정책과 Falco 규칙의 예시 계정 및 네임스페이스는 배포 환경에 맞춰 지정하세요.

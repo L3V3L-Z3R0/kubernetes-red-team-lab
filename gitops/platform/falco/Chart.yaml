@@ -1,0 +1,11 @@
+apiVersion: v2
+name: falco-platform
+description: Falco runtime monitoring with custom workload and node rules
+type: application
+version: 0.2.0
+appVersion: "0.44.1"
+
+dependencies:
+  - name: falco
+    version: "9.1.0"
+    repository: "https://falcosecurity.github.io/charts"

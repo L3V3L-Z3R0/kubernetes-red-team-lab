@@ -1,0 +1,8 @@
+.venv/
+.validation/
+__pycache__/
+*.pyc
+generated/pdf/*
+!generated/pdf/.gitkeep
+generated/zip/*
+!generated/zip/.gitkeep

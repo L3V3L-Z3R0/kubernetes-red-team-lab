@@ -1,0 +1,2 @@
+Falco release {{ .Release.Name }} targets namespace {{ .Release.Namespace }}.
+Check DaemonSet readiness and inspect startup logs before relying on events.

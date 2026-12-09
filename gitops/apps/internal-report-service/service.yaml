@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: internal-report-service
+  namespace: report-service-lab
+spec:
+  type: ClusterIP
+  selector:
+    app: internal-report-service
+    component: web
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 5000

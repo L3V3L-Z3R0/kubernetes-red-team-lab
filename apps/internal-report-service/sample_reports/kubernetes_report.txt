@@ -1,0 +1,23 @@
+KUBERNETES OPERATIONS - WORKLOAD REVIEW
+Reporting period: September 2026
+Owner: Platform Engineering
+Classification: Internal sample report
+
+SUMMARY
+The platform team reviewed workload availability, resource requests,
+and routine batch processing procedures using fictional sample data.
+
+WORKLOAD REVIEW
+- Scheduled batch tasks completed within the expected time window.
+- Application readiness checks were documented by service owners.
+- Resource requests were reviewed against observed application demand.
+- Container image ownership information was updated in the inventory.
+
+OPERATIONS CHECKLIST
+1. Review pending maintenance with application teams.
+2. Confirm the retention policy for completed batch output.
+3. Document the standard process for application rollbacks.
+
+STATUS
+Routine review complete. This text is a sample business report;
+the report service does not connect to a Kubernetes cluster.

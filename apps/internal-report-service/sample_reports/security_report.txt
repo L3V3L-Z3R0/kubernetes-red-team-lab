@@ -1,0 +1,23 @@
+SECURITY REVIEW - INTERNAL OPERATIONS
+Reporting period: September 2026
+Owner: Platform Security
+Classification: Internal sample report
+
+SUMMARY
+The scheduled security review covered account lifecycle controls,
+workstation update status, and internal service access procedures.
+This document contains fictional training data only.
+
+REVIEW RESULTS
+- Employee account reviews were completed for the reporting period.
+- Departed contractor access was removed through the standard process.
+- The internal service inventory was reconciled with assigned owners.
+- Routine application update windows remain on schedule.
+
+FOLLOW-UP ACTIONS
+1. Confirm the next quarterly access review date with service owners.
+2. Update the checklist for onboarding new internal applications.
+3. Verify that backup restoration procedures are documented.
+
+STATUS
+Review complete. Follow-up items are tracked by the operations team.

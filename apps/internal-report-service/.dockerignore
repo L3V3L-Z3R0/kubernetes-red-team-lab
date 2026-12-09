@@ -1,0 +1,9 @@
+.venv/
+.validation/
+__pycache__/
+**/__pycache__/
+*.pyc
+.git/
+generated/
+README.md
+.gitignore

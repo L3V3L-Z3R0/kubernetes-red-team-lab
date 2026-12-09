@@ -1,6 +1,0 @@
-apiVersion: v2
-name: report-api
-description: Read-only report catalog with a dedicated workload identity
-type: application
-version: 0.1.0
-appVersion: "0.1.0"

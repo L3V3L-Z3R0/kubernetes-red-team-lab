@@ -1,0 +1,20 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: internal-report-service
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/L3V3L-Z3R0/kubernetes-security-engineering.git
+    targetRevision: main
+    path: gitops/apps/internal-report-service
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: report-service-lab
+
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

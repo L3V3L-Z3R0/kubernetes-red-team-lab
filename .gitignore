@@ -17,3 +17,10 @@ crash*.log
 *.key
 *.kubeconfig
 kubeconfig
+gitops/platform/falco/charts/
+*.auto.tfvars*
+*.p12
+*.pfx
+*.kubeconfig.*
+.kube/
+secrets.local.yaml

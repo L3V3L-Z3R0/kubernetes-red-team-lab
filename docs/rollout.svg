@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="300" viewBox="0 0 1080 300" role="img" aria-labelledby="title desc">
   <title id="title">Helm rollout verification</title>
-  <desc id="desc">Install two replicas, scale to three, then roll back to two. Each revision checks readiness and the API response in a temporary kind cluster.</desc>
+  <desc id="desc">Install two replicas, scale to three, then roll back to two. Each revision checks readiness and the serving pod name in a temporary kind cluster.</desc>
   <defs>
     <g id="pod">
       <path d="M0 -24 21 -12 21 12 0 24 -21 12 -21 -12Z" fill="#193c46" stroke="#5ee2be" stroke-width="1.8"/>
@@ -20,7 +20,7 @@
   <rect width="1080" height="300" rx="16" fill="#101e30"/>
   <path d="M38 58H1042M38 242H1042" stroke="#30455c"/>
   <text x="40" y="37" class="small">HELM RELEASE HISTORY</text>
-  <text x="1040" y="37" text-anchor="end" class="small">KIND / REPORT-API</text>
+  <text x="1040" y="37" text-anchor="end" class="small">KIND / HELLO-KUBEADM</text>
   <g text-anchor="middle">
     <text x="190" y="101" class="stage">Install</text>
     <text x="540" y="101" class="stage">Scale up</text>
@@ -31,7 +31,7 @@
     <text x="190" y="213" class="count">rev 1 / 2 ready</text>
     <text x="540" y="213" class="count">rev 2 / 3 ready</text>
     <text x="890" y="213" class="count">rev 3 / 2 ready</text>
-    <text x="540" y="277" class="note">Each revision checks the Deployment, Helm history and GET /reports.</text>
+    <text x="540" y="277" class="note">Each revision checks the Deployment, Helm history and GET /hostname.</text>
   </g>
   <use href="#arrow" x="330" y="151"/><use href="#arrow" x="680" y="151"/>
 </svg>

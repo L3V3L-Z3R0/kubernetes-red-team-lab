@@ -1,0 +1,12 @@
+1. Check the release status:
+   helm status {{ .Release.Name }} -n {{ .Release.Namespace }}
+
+2. Check the workload:
+   kubectl get pods,service,deployment -n {{ .Release.Namespace }} -o wide
+
+{{- if eq .Values.service.type "NodePort" }}
+3. Access the application through a node address and NodePort {{ .Values.service.nodePort }}.
+{{- else }}
+3. Test locally with port-forward:
+   kubectl port-forward -n {{ .Release.Namespace }} service/{{ include "hello-kubeadm.fullname" . }} 8080:{{ .Values.service.port }}
+{{- end }}

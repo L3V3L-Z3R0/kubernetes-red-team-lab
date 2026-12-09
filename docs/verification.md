@@ -1,29 +1,35 @@
-# 검증 결과 읽기
+# 로컬 테스트와 CI
 
-[최근 실행 기록](https://github.com/L3V3L-Z3R0/kubernetes-security-engineering/actions/workflows/verify.yml)에서 작업별 로그를 볼 수 있습니다. 네 작업은 서로 독립적으로 실행됩니다.
+[GitHub Actions](../.github/workflows/verify.yml)에서 아래 네 작업을 실행합니다. 저장소 루트가 기준입니다.
 
-## API와 배포 설정
+| 명령 | 필요한 도구 | 검사 내용 |
+| --- | --- | --- |
+| `make test` | Python 3.12, Helm | 문서 변환, 앱 배포 설정, Helm 출력, 감사 정책과 Falco 설정 |
+| `make falco` | Helm | 고정한 의존 차트를 내려받아 팀 설정으로 검사하고 렌더링 |
+| `make terraform` | Terraform | 포맷, 초기화, 구성 검증, 모의 AWS 환경에서 역할 이름 확인 |
+| `make rollout` | Docker, kind, kubectl, Helm, Python 3, curl | 임시 클러스터에서 보고서 앱 응답과 Helm 배포 이력 확인 |
 
-`make test`는 Flask 테스트 클라이언트로 HTTP 상태, 본문, 캐시 동작을 확인합니다. 앱이 실행 중이어도 제공할 데이터가 없으면 준비 상태는 실패하도록 했습니다.
+## Python 환경
 
-차트 테스트는 렌더링한 YAML을 읽습니다. 예를 들어 Service가 가리키는 파드와 Deployment가 생성하는 파드의 라벨을 비교합니다. [Argo CD 검사](../tests/test_gitops.py)는 차트가 만든 리소스 종류와 AppProject에서 허용한 종류가 일치하는지 확인합니다.
+```sh
+python3.12 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r apps/internal-report-service/requirements.txt -r tests/requirements.txt
+make test
+```
 
-## 정책이 실제로 평가됐는지 확인하기
+한글 PDF 검사 두 건은 `REPORT_PDF_FONT`가 필요합니다. [글꼴 설정](../apps/internal-report-service/README.md)을 참고하세요. CI에서는 나눔고딕을 설치해 두 검사도 실행합니다.
 
-정책의 네임스페이스 조건과 테스트 입력이 다르면 평가 대상이 0건일 수 있습니다. [차트 검사 스크립트](../policy/check-chart.sh)는 판정 결과를 JSON으로 읽어 대상 Deployment가 정확히 한 번 평가됐고 결과가 `pass`인지 확인합니다.
+## kind 배포 확인
 
-정책 자체는 감사 모드입니다. CLI 테스트에서 위반으로 판정된 항목도 클러스터의 감사 모드에서는 요청이 허용될 수 있습니다.
+[스크립트](../scripts/rollout.sh)는 별도 kubeconfig와 일회용 클러스터를 사용합니다. 먼저 보고서 서비스의 Docker 이미지를 빌드하고 노드에 적재합니다. 배포가 끝나면 `/health` 응답과 목록의 예제 파일명을 확인합니다.
 
-## Terraform 실행 계획
+이어서 [팀의 Helm 실습](experiments/helm-hello-kubeadm.md)을 반복합니다. 각 단계에서 마지막 리비전과 배포 상태, 준비된 복제본 수를 확인합니다. Service를 통해 `/hostname`에 요청하고 응답에 나온 파드가 준비 상태인지도 검사합니다.
 
-`make terraform`은 AWS 모의 공급자로 로그 그룹의 이름, 보관 기간, 리소스 제거 시 처리 방식을 검사합니다. 실제 계정의 IAM 권한과 로그 전달 상태는 AWS 환경에서 별도로 확인해야 합니다.
+![설치, 확장, 롤백 때의 리비전과 준비된 파드 수](rollout.svg)
 
-## 롤백 후 확인하는 값
+스크립트가 끝나면 임시 클러스터를 삭제합니다. 로컬 Docker에 빌드한 `internal-report-service:local` 이미지는 남습니다.
 
-| 단계 | 최신 리비전 | 준비된 파드 | API에서 기대하는 응답 |
-| --- | --- | --- | --- |
-| 설치 | 1 | 2 | 예제 목록 3건 |
-| 확장 | 2 | 3 | 예제 목록 3건 |
-| 첫 설정으로 롤백 | 3 | 2 | 예제 목록 3건 |
+## 검증 범위
 
-각 단계에서 Deployment가 안정된 뒤 Service를 통해 목록을 한 번 읽습니다. 처음에는 세 건의 ID를 검사하고, 확장과 롤백 뒤에는 전체 JSON을 첫 응답과 비교합니다. 이 검사는 변경이 끝난 시점의 동작을 확인합니다. 전환 중 무중단 여부를 측정하려면 연속 요청과 지연 시간 기록이 추가로 필요합니다.
+`Verify` 워크플로는 AWS 리소스를 만들거나 이미지를 게시하지 않습니다. GHCR 게시는 별도 수동 워크플로에서 실행합니다. Argo CD 동기화, 실제 커널에서의 Falco 이벤트 수집, API 서버 감사 로그 기록은 대상 환경에서 확인해야 합니다. 팀이 기존 클러스터에서 겪은 문제는 [Falco 배포 기록](reports/falco-gitops-troubleshooting-report.md)에 있습니다.

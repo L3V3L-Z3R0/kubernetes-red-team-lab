@@ -1,0 +1,141 @@
+# Public copy of the lab audit policy. The example identities are fictitious.
+# Keep request and response bodies out of the audit stream.
+apiVersion: audit.k8s.io/v1
+kind: Policy
+
+omitStages:
+  - RequestReceived
+
+omitManagedFields: true
+
+rules:
+  # 0) 관리자(kubernetes-admin)의 API 요청
+  - level: Metadata
+    users:
+      - kubernetes-admin
+
+  # 1) report-api의 API 인증 확인
+  - level: Metadata
+    users:
+      - system:serviceaccount:reports:report-api
+    verbs:
+      - get
+    nonResourceURLs:
+      - /version
+
+  # 2) report-api의 파드 조회
+  - level: Metadata
+    users:
+      - system:serviceaccount:reports:report-api
+    namespaces:
+      - operations
+    verbs:
+      - get
+      - list
+      - watch
+    resources:
+      - group: ""
+        resources:
+          - pods
+          - pods/log
+
+  # 3) report-api의 Pod 생성/삭제
+  - level: Metadata
+    users:
+      - system:serviceaccount:reports:report-api
+    namespaces:
+      - operations
+    verbs:
+      - create
+      - delete
+    resources:
+      - group: ""
+        resources:
+          - pods
+
+  # 4) report-api의 Deployment 조회
+  - level: Metadata
+    users:
+      - system:serviceaccount:reports:report-api
+    namespaces:
+      - operations
+    verbs:
+      - get
+      - list
+      - watch
+    resources:
+      - group: apps
+        resources:
+          - deployments
+
+  # 5) report-api의 Deployment 수정
+  - level: Metadata
+    users:
+      - system:serviceaccount:reports:report-api
+    namespaces:
+      - operations
+    verbs:
+      - patch
+      - update
+    resources:
+      - group: apps
+        resources:
+          - deployments
+          - deployments/scale
+
+  # 6) report-api의 Secret 접근 시도
+  - level: Metadata
+    users:
+      - system:serviceaccount:reports:report-api
+    namespaces:
+      - operations
+    verbs:
+      - get
+      - list
+    resources:
+      - group: ""
+        resources:
+          - secrets
+
+  # 7) ops-reader의 operations 네임스페이스의 Secret 접근
+  - level: Metadata
+    users:
+      - system:serviceaccount:operations:ops-reader
+    namespaces:
+      - operations
+    verbs:
+      - get
+      - list
+    resources:
+      - group: ""
+        resources:
+          - secrets
+
+  # 8) ops-reader의 다른 Namespace Secret 접근 시도도 기록
+  - level: Metadata
+    users:
+      - system:serviceaccount:operations:ops-reader
+    verbs:
+      - get
+      - list
+    resources:
+      - group: ""
+        resources:
+          - secrets
+
+  # 9) 두 실습 SA의 Node 조회 시도
+  - level: Metadata
+    users:
+      - system:serviceaccount:reports:report-api
+      - system:serviceaccount:operations:ops-reader
+    verbs:
+      - get
+      - list
+      - watch
+    resources:
+      - group: ""
+        resources:
+          - nodes
+
+  # 10) 그 외 이벤트는 기록하지 않음
+  - level: None

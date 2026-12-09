@@ -1,0 +1,70 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: internal-report-service
+  namespace: report-service-lab
+  labels:
+    app: internal-report-service
+    component: web
+spec:
+  replicas: 1
+  # 파일과 세션 키가 Pod별로 달라 업데이트 시 두 Pod가 동시에 서비스하지 않도록 합니다.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: internal-report-service
+      component: web
+  template:
+    metadata:
+      labels:
+        app: internal-report-service
+        component: web
+    spec:
+      # 현재 앱은 Kubernetes API를 호출하지 않으므로 인증 토큰을 마운트하지 않습니다.
+      automountServiceAccountToken: false
+      nodeSelector:
+        node-role.kubernetes.io/app: ""
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001 # 기존 Dockerfile의 USER와 일치합니다.
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: internal-report-service
+          image: internal-report-service:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5000
+              protocol: TCP
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+            # /app/generated 쓰기를 유지합니다. 별도 writable volume 없이 readOnlyRootFilesystem을 켜지 않습니다.
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            timeoutSeconds: 3
+            failureThreshold: 3

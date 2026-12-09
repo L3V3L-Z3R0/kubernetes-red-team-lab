@@ -1,0 +1,23 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-falco
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/L3V3L-Z3R0/kubernetes-security-engineering.git
+    targetRevision: main
+    path: gitops/platform/falco
+    helm:
+      valueFiles:
+        - values.yaml
+        - ../../environments/team-lab/falco-values.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: falco
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true

@@ -1,0 +1,6 @@
+# Public profile. Keep events in the cluster.
+falco:
+  falcosidekick:
+    enabled: false
+    webui:
+      enabled: false

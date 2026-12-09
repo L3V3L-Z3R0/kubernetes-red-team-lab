@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}작업 결과 · Internal Report Management Service{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('index') }}">← Reports</a>
+<section class="card result-card">
+  <span class="status">Completed</span>
+  <h1>{{ 'PDF 변환' if file_type == 'pdf' else 'ZIP 압축' }} 완료</h1>
+  <p>결과 파일을 다운로드할 수 있습니다.</p>
+  <dl class="details"><dt>File Name</dt><dd>{{ filename }}</dd><dt>Type</dt><dd>{{ file_type|upper }}</dd><dt>Size</dt><dd>{{ size|file_size }}</dd></dl>
+  <div class="actions"><a class="button" href="{{ url_for('download', file_type=file_type, filename=filename) }}">Download {{ file_type|upper }}</a><a class="button secondary" href="{{ url_for('index') }}">보고서 목록</a></div>
+</section>
+{% endblock %}

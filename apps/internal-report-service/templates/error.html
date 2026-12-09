@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}요청 안내 · Internal Report Management Service{% endblock %}
+{% block content %}
+<section class="card result-card">
+  <p class="eyebrow">REQUEST NOTICE · {{ status }}</p><h1>요청을 처리할 수 없습니다.</h1>
+  <p role="alert">{{ message }}</p><a class="button secondary" href="{{ url_for('index') }}">보고서 목록으로 돌아가기</a>
+</section>
+{% endblock %}

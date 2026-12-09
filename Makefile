@@ -1,20 +1,21 @@
-.PHONY: test policy terraform rollout verify
+HELLO = gitops/apps/hello-kubeadm
+VALUES = gitops/environments/team-lab
+EKS = infrastructure/terraform/eks
 
+.PHONY: test falco terraform rollout
 test:
-	helm lint --strict charts/report-api
-	python3 -m pytest -q service/tests tests
+	helm lint --strict $(HELLO)
+	helm lint --strict $(HELLO) -f $(VALUES)/hello-kubeadm-values.yaml
+	python -m pytest -q tests
 
-policy:
-	kyverno test policy/ --require-tests --warnings-as-errors
-	bash policy/check-chart.sh
+falco:
+	bash scripts/render-falco.sh
 
 terraform:
-	terraform -chdir=infra/eks-logs fmt -check -recursive
-	terraform -chdir=infra/eks-logs init -backend=false -input=false -lockfile=readonly
-	terraform -chdir=infra/eks-logs validate
-	terraform -chdir=infra/eks-logs test
+	terraform -chdir=$(EKS) fmt -check -recursive
+	terraform -chdir=$(EKS) init -backend=false -input=false -lockfile=readonly
+	terraform -chdir=$(EKS) validate
+	terraform -chdir=$(EKS) test
 
 rollout:
 	bash scripts/rollout.sh
-
-verify: test policy terraform

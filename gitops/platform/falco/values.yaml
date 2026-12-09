@@ -1,0 +1,129 @@
+falco:
+  driver:
+    enabled: true
+    kind: modern_ebpf
+    sysfsMountPath: "/sys/kernel"
+    modernEbpf:
+      leastPrivileged: true
+      cpusForEachBuffer: 1
+
+  collectors:
+    kubernetes:
+      enabled: true
+
+  # Keep this block in sync with rules/falco_report_redteam_rules.yaml.
+  customRules:
+    falco_report_redteam_rules.yaml: |-
+      - list: lab_namespaces
+        items: [reports, operations]
+
+      - list: lab_container_tools
+        items: [ls, cat, zip, unzip, tar, gzip, find, grep, whoami, id, sh, bash, curl, wget]
+
+      - list: lab_python_binaries
+        items: [python, python3]
+
+      - rule: LAB Container SA Token Read
+        desc: Detect ServiceAccount token file read inside lab containers
+        condition: >
+          evt.type in (open, openat, openat2) and
+          evt.is_open_read = true and
+          container.id != host and
+          k8s.ns.name in (lab_namespaces) and
+          fd.name = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+        output: >
+          [REDTEAM-CONTAINER-ALERT] SA Token Accessed | Pod: %k8s.pod.name (%k8s.ns.name) | Proc: %proc.name | File: %fd.name
+        priority: CRITICAL
+        tags: [redteam, whitelist, container, credential_access]
+
+      - rule: LAB Container Python Execution
+        desc: Detect python execution inside lab containers
+        condition: >
+          evt.type in (execve, execveat) and
+          container.id != host and
+          k8s.ns.name in (lab_namespaces) and
+          proc.name in (lab_python_binaries)
+        output: >
+          [REDTEAM-CONTAINER] Python Executed | Pod: %k8s.pod.name (%k8s.ns.name) | Proc: %proc.name
+        priority: WARNING
+        tags: [redteam, whitelist, container, python]
+
+      - rule: LAB Container Recon and File Tools
+        desc: Detect file manipulation, recon and network tools inside lab containers
+        condition: >
+          evt.type in (execve, execveat) and
+          container.id != host and
+          k8s.ns.name in (lab_namespaces) and
+          proc.name in (lab_container_tools)
+        output: >
+          [REDTEAM-CONTAINER] Tool Executed (%proc.name) | Pod: %k8s.pod.name (%k8s.ns.name)
+        priority: NOTICE
+        tags: [redteam, whitelist, container, tools]
+
+      - rule: LAB Node Read Kubelet Credentials
+        desc: Detect access to kubelet.conf on the node
+        condition: >
+          evt.type in (open, openat, openat2) and
+          evt.is_open_read = true and
+          container.id = host and
+          proc.name != "kubelet" and
+          fd.name = "/etc/kubernetes/kubelet.conf"
+        output: >
+          [REDTEAM-NODE-ALERT] Kubelet Credential Access | Proc: %proc.name | File: %fd.name
+        priority: CRITICAL
+        tags: [redteam, whitelist, node, credential_access]
+
+      - rule: LAB Node Kubectl Pod Activity
+        desc: Detect kubectl pod create, get, describe, delete commands on node
+        condition: >
+          evt.type in (execve, execveat) and
+          container.id = host and
+          proc.name = "kubectl" and
+          (proc.cmdline contains "pod" or proc.cmdline contains "pods") and
+          (proc.cmdline contains "get" or proc.cmdline contains "describe" or proc.cmdline contains "create" or proc.cmdline contains "run" or proc.cmdline contains "delete" or proc.cmdline contains "apply")
+        output: >
+          [REDTEAM-NODE] Kubectl Pod Action | Proc: %proc.name
+        priority: NOTICE
+        tags: [redteam, whitelist, node, kubectl]
+
+      - rule: LAB Node Kubectl Deployment Activity
+        desc: Detect kubectl deployment get, edit, patch, scale commands on node
+        condition: >
+          evt.type in (execve, execveat) and
+          container.id = host and
+          proc.name = "kubectl" and
+          (proc.cmdline contains "deploy" or proc.cmdline contains "deployment" or proc.cmdline contains "deployments") and
+          (proc.cmdline contains "get" or proc.cmdline contains "describe" or proc.cmdline contains "edit" or proc.cmdline contains "patch" or proc.cmdline contains "apply" or proc.cmdline contains "scale" or proc.cmdline contains "set")
+        output: >
+          [REDTEAM-NODE] Kubectl Deployment Action | Proc: %proc.name
+        priority: NOTICE
+        tags: [redteam, whitelist, node, kubectl]
+
+      - rule: LAB Node Kubectl SA Activity
+        desc: Detect kubectl serviceaccount get, describe commands on node
+        condition: >
+          evt.type in (execve, execveat) and
+          container.id = host and
+          proc.name = "kubectl" and
+          (proc.cmdline contains " sa " or proc.cmdline contains " sa" or proc.cmdline contains "serviceaccount" or proc.cmdline contains "serviceaccounts") and
+          (proc.cmdline contains "get" or proc.cmdline contains "describe")
+        output: >
+          [REDTEAM-NODE] Kubectl SA Action | Proc: %proc.name
+        priority: NOTICE
+        tags: [redteam, whitelist, node, kubectl]
+
+      - rule: LAB Node Experimental ID Command
+        desc: Detect id execution on node host
+        condition: >
+          evt.type in (execve, execveat) and
+          container.id = host and
+          proc.name = "id"
+        output: >
+          [REDTEAM-NODE-EXP] Node ID Command Executed | Proc: %proc.name
+        priority: NOTICE
+        tags: [redteam, whitelist, node, id]
+
+  falcosidekick:
+    enabled: false
+    webui:
+      enabled: false
