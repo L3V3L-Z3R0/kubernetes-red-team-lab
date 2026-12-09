@@ -2,7 +2,7 @@
 
 **2026년 8월 3일 ~ 10월 17일 | 8인 팀 | PM 및 시나리오 개발**
 
-kubeadm과 Amazon EKS에 세 개의 실습 환경을 만들고, 서비스에 부여한 권한으로 어떤 자원까지 읽거나 변경할 수 있는지 조사했습니다. 세 환경에서 팀이 발견한 문제는 11건입니다. 보고서 서비스에서는 Kyverno 정책을 적용한 뒤 같은 요청을 다시 보내 차단 여부를 확인했습니다.
+kubeadm 클러스터 한 곳과 Amazon EKS 클러스터 두 곳에서 각 서비스가 읽거나 변경할 수 있는 자원을 조사했습니다. 팀이 확인한 문제는 총 11건입니다. 보고서 서비스에서는 Kyverno 정책을 적용해 허용 범위 밖의 변경 요청 두 건을 차단하고 정상 조회가 유지되는지 확인했습니다.
 
 저는 PM으로 일정을 조율하고 팀원들의 결과를 모아 최종 발표를 진행했습니다. 내부 보고서와 Webhook 시나리오를 팀원들과 함께 설계하고 개발했으며, 외부 훈련 환경의 검증도 맡았습니다.
 
@@ -10,12 +10,12 @@ kubeadm과 Amazon EKS에 세 개의 실습 환경을 만들고, 서비스에 부
 
 ## 담당 업무
 
-| 작업 | 직접 맡은 부분 | 코드와 기록 |
-| --- | --- | --- |
-| 내부 보고서 서비스 | 비교용 Flask 앱과 실습용 버전 개발, PDF 변환과 ZIP 압축 구현, 이미지 빌드와 Kubernetes 배포 | [앱](apps/internal-report-service/app.py), [빌드](.github/workflows/internal-report-service-image.yaml), [배포 방식](docs/engineering-notes.md#단일-파드와-recreate) |
-| Webhook 연동 서비스 | 앱 개발과 AWS 배포, 환경별 Helm 설정, ECR 이미지 다이제스트 고정, 팀 기술 문서 작성 | [버전 관리](docs/engineering-notes.md#webhook-배포-버전-관리), [검증 결과](docs/red-team.md#3-webhook-연동-서비스) |
-| 공용 저장소와 Helm | 팀 저장소 초기 구성, 기존 YAML을 Helm 차트로 이전, 확장과 롤백 시험 | [차트](gitops/apps/hello-kubeadm/), [실습 기록](docs/experiments/helm-hello-kubeadm.md) |
-| 외부 훈련 | 내부 서비스와 지정된 Kubernetes 및 AWS 자원의 접근 범위 검증 | [팀 평가 항목 20개 집계](docs/red-team.md#별도-훈련-환경) |
+| 작업 | 담당 내용과 관련 코드 |
+| --- | --- |
+| 보고서 앱 | 비교용 [Flask 앱](apps/internal-report-service/app.py)과 실습용 버전을 개발했습니다. PDF 변환과 ZIP 압축을 구현하고 [이미지 빌드](.github/workflows/internal-report-service-image.yaml)와 [Kubernetes 배포](docs/engineering-notes.md#단일-파드와-recreate)를 구성했습니다. |
+| Webhook | 앱 개발과 AWS 배포에 참여했습니다. 환경별 Helm 설정에서 [ECR 이미지를 다이제스트로 고정](docs/engineering-notes.md#webhook-배포-버전-관리)하고 [검증 결과](docs/red-team.md#3-webhook-연동-서비스)를 팀 기술 문서에 남겼습니다. |
+| Helm | 팀 저장소를 만들고 기존 YAML을 [Helm 차트](gitops/apps/hello-kubeadm/)로 옮겼습니다. [확장과 롤백 실습](docs/experiments/helm-hello-kubeadm.md)에서 리비전별 파드 수와 서비스 응답을 확인했습니다. |
+| 외부 훈련 | 내부 서비스와 지정된 Kubernetes 및 AWS 자원의 접근 범위를 검증했습니다. 팀은 결과를 [20개 평가 항목](docs/red-team.md#별도-훈련-환경)으로 정리했습니다. |
 
 ## 실습 환경 구성
 
@@ -31,7 +31,7 @@ kubeadm과 Amazon EKS에 세 개의 실습 환경을 만들고, 서비스에 부
 
 ![내부 보고서 High 2건, ModelGate High 4건, Webhook High 4건과 Medium 1건. 외부 훈련 20개 항목은 별도 집계했다.](docs/scenario-results.svg)
 
-ModelGate와 Webhook은 영향 범위를 확인하고 개선안을 제안했습니다. 정책 적용 전후를 비교한 환경은 보고서 서비스입니다.
+ModelGate와 Webhook은 개선안을 제안한 단계이며, 조치 후 재시험은 남아 있습니다.
 
 ### 보고서 서비스의 정책 적용 전후
 
